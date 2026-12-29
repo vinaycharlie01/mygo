@@ -57,6 +57,8 @@ frame over a picture or a badge over an icon; `Draw` paints before them.
   [Styling](styling.md#gradients-shadows-and-corners)).
   `p.FillRadialGradientRadii(r, g, radii)` gives each corner its own
   radius, as `p.FillRadii` does.
+- `p.FillStripes(r, ui.Stripes{Color: c, Width: 2, Gap: 6, Angle: 45}, radius)`
+  draws stripes over what is there, as to mark what is missing.
 - `p.Border(r, c, width, radius)` draws an inside border, and
   `p.StrokeDashed(r, c, radius, width)` a dashed one, as a drop zone's.
 - `p.Shadow(r, radius, x, y, blur, spread, c)` casts a box shadow, and

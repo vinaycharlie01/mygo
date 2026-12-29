@@ -300,6 +300,35 @@ func TestStripes(t *testing.T) {
 	}
 }
 
+// FillStripes paints the stripes an element's fill has, over what is there.
+func TestFillStripes(t *testing.T) {
+	for _, angle := range []float32{0, 45, 90} {
+		g := Stripes{Color: gRed, Width: 6, Gap: 10, Angle: angle}
+		tt := NewTester(func() {
+			Row().Style(style.Background(gWhite)).Children(func() {
+				sized(60, 40, style.Of(style.Background(gWhite), GradientFill(g)))
+				Box().Style(style.Width(60), style.Height(40)).Draw(func(p *Painter, r Rect) { p.FillStripes(r, g, 0) })
+			})
+		}, 120, 40)
+		img := tt.Image()
+		stripes := 0
+		for y := range 40 {
+			for x := range 60 {
+				a, b := img.RGBAAt(x, y), img.RGBAAt(60+x, y)
+				if a != b {
+					t.Fatalf("at %g degrees, (%d, %d): the element %v, the drawing %v, want the same", angle, x, y, a, b)
+				}
+				if redPx(b) {
+					stripes++
+				}
+			}
+		}
+		if stripes < 500 || stripes > 1200 {
+			t.Errorf("at %g degrees %d of 2400 pixels are in stripes, want about 900", angle, stripes)
+		}
+	}
+}
+
 // An inner shadow tints the box just inside its edge, within its rounded
 // corners and its border, and nowhere else; outer ones paint under the
 // background, and inner ones over it, in order.
