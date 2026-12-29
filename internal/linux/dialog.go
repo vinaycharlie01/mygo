@@ -318,6 +318,9 @@ func (d dialogs) messageDialog(parent platform.Window, o *platform.MessageBoxOpt
 		if slices.Contains(o.DestructiveIDs, i) {
 			gtkWidgetAddCSSClass(btn, cs("destructive-action"))
 		}
+		if i == o.DefaultID {
+			gtkWindowSetFocus(dlg, btn) // else a checkbox has the keyboard, and Enter changes that
+		}
 	}
 	if len(o.Buttons) == 0 {
 		gtkDialogAddButton(dlg, cs(platform.CurrentTexts().OK), 0)
