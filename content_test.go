@@ -46,6 +46,34 @@ func frame(s *fake.Surface) {
 	onMain(func() { s.Frame() })
 }
 
+// TestContentFractionalText checks that a window can leave its text at
+// fractions of a pixel where the desktop does not, and keeps the rest of what
+// the desktop says.
+func TestContentFractionalText(t *testing.T) {
+	b := backend().(*fake.Backend)
+	desktop := platform.FontRendering{Antialias: "gray", Hinting: "slight", HintMetrics: true}
+	b.SetFontRendering(desktop)
+	t.Cleanup(func() { b.SetFontRendering(platform.FontRendering{}) })
+	fractional := desktop
+	fractional.HintMetrics = false
+	for _, tt := range []struct {
+		name string
+		set  bool
+		want platform.FontRendering
+	}{
+		{name: "as the desktop says", want: desktop},
+		{name: "fractional", set: true, want: fractional},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := NewWindow(WindowOptions{Content: ui.View(func() {}), FractionalText: tt.set})
+			t.Cleanup(w.Destroy)
+			if got := w.conn.FontRendering(); got != tt.want {
+				t.Errorf("text is drawn as %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestContentReadyToShow checks that a window showing Content is ready to
 // show once it drew its first frame, which also tells mygo dev that a new
 // build is up.

@@ -49,14 +49,18 @@ func (w *Window) attachContent(content Content) {
 				w.native.TitleBarDoubleClicked()
 			}
 		},
-		Escape:        w.escape,
-		IsDark:        func() bool { return backend().Theme().IsDark() },
-		Preferences:   func() platform.Preferences { return backend().Theme().Preferences() },
-		Locale:        func() string { return App.Locale() },
-		RightToLeft:   appRightToLeft,
-		Region:        func() i18n.Region { return App.Region() },
-		UIFont:        func() string { return backend().Theme().UIFont() },
-		FontRendering: func() platform.FontRendering { return backend().Theme().FontRendering() },
+		Escape:      w.escape,
+		IsDark:      func() bool { return backend().Theme().IsDark() },
+		Preferences: func() platform.Preferences { return backend().Theme().Preferences() },
+		Locale:      func() string { return App.Locale() },
+		RightToLeft: appRightToLeft,
+		Region:      func() i18n.Region { return App.Region() },
+		UIFont:      func() string { return backend().Theme().UIFont() },
+		FontRendering: func() platform.FontRendering {
+			r := backend().Theme().FontRendering()
+			r.HintMetrics = r.HintMetrics && !w.fractionalText
+			return r
+		},
 		TitleBar: func() platform.TitleBar {
 			if !w.hiddenTitleBar || w.native == nil {
 				return platform.TitleBar{}

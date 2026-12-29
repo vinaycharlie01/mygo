@@ -5255,7 +5255,8 @@ closed window is retained.
     they are the desktop's `gtk-xft-*` antialiasing, subpixel order and
     hint style, with metrics hinted to whole pixels and glyph positions
     rounded as `gtk-hint-font-metrics` says (GTK 4.14 hints them at scale
-    1), as a GTK 3 label has them. Without GTK's settings (a `ui.Tester`),
+    1), as a GTK 3 label has them, unless `WindowOptions.FractionalText`
+    leaves them fractional. Without GTK's settings (a `ui.Tester`),
     text takes the automatic options unless `TesterOptions.FontRendering`
     sets them. Subpixel antialiasing draws subpixel
     glyphs.

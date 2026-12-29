@@ -289,6 +289,12 @@ type WindowOptions struct {
 	// the window and returns while the main thread goes on drawing it:
 	// guard the variable there, or set it with Window.Update.
 	Content Content
+	// FractionalText leaves the glyphs of Content and the metrics of its fonts
+	// at fractions of a pixel, as browsers do, also where the desktop fits them
+	// to whole pixels: on Linux with GTK 4.14, or with gtk-hint-font-metrics.
+	// Text is then as wide on every desktop. The windows of an app share how
+	// they draw text, so give it to all of them.
+	FractionalText bool
 }
 
 // WindowState is what WindowOptions.StateKey remembers of a window: its
@@ -451,6 +457,8 @@ type Window struct {
 	// hiddenTitleBar is a TitleBarStyle that hides the title bar: the pages
 	// hear the room the window controls take. Main thread only.
 	hiddenTitleBar bool
+	// fractionalText is WindowOptions.FractionalText.
+	fractionalText bool
 	menu           *Menu
 	// thumbBar is what SetThumbBar set last; a button's Click is looked up
 	// here by the position the shell reports. Main thread only.
@@ -731,6 +739,7 @@ func newWindow(opts WindowOptions, bg, tint *background, native uintptr, flyout 
 			max: platform.Size{Width: opts.MaxWidth, Height: opts.MaxHeight},
 		}
 	}
+	w.fractionalText = opts.FractionalText
 	w.hiddenTitleBar = !opts.Frameless && (opts.TitleBarStyle == TitleBarHidden || opts.TitleBarStyle == TitleBarHiddenInset)
 	w.resetPage()
 	popts := w.platformOptions(&opts)
